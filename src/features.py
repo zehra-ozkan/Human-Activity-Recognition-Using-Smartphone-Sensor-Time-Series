@@ -221,8 +221,14 @@ def build_representations_for_window(
     idx_to_code: Dict[int, str],
     idx_to_activity: Dict[int, str],
     processed_dir: Path = PROCESSED_DIR,
+    ml_only: bool = False,
 ) -> Dict:
     """Save normalized sequences (DL) and standardized statistical features (ML).
+
+    With ``ml_only=True`` only a compact ML ``.npz`` is written: no DL sequences,
+    no CSV and no ``X_*_unscaled`` copies (recover those as
+    ``X * scaler_std + scaler_mean``). This keeps every file under GitHub's
+    100 MB limit for the 18-activity dataset.
 
     Args:
         window_sec: Window duration in seconds (e.g. 1, 2, 5, 10).
@@ -234,31 +240,37 @@ def build_representations_for_window(
     """
     dl_dir = processed_dir / "dl"
     ml_dir = processed_dir / "ml"
-    dl_dir.mkdir(parents=True, exist_ok=True)
     ml_dir.mkdir(parents=True, exist_ok=True)
+    info: Dict = {"window_sec": window_sec}
 
     # 1. Deep Learning normalized sequences (fit strictly on X_train)
-    seq_mean, seq_std = fit_sequence_scaler(splits_data["X_train"])
-    X_train_norm = transform_sequences(splits_data["X_train"], seq_mean, seq_std)
-    X_val_norm = transform_sequences(splits_data["X_val"], seq_mean, seq_std)
-    X_test_norm = transform_sequences(splits_data["X_test"], seq_mean, seq_std)
+    if not ml_only:
+        dl_dir.mkdir(parents=True, exist_ok=True)
+        seq_mean, seq_std = fit_sequence_scaler(splits_data["X_train"])
+        X_train_norm = transform_sequences(splits_data["X_train"], seq_mean, seq_std)
+        X_val_norm = transform_sequences(splits_data["X_val"], seq_mean, seq_std)
+        X_test_norm = transform_sequences(splits_data["X_test"], seq_mean, seq_std)
 
-    dl_path = dl_dir / f"sequences_{window_sec}s.npz"
-    np.savez_compressed(
-        dl_path,
-        X_train=X_train_norm,
-        y_train=splits_data["y_train"],
-        subj_train=splits_data["subj_train"],
-        X_val=X_val_norm,
-        y_val=splits_data["y_val"],
-        subj_val=splits_data["subj_val"],
-        X_test=X_test_norm,
-        y_test=splits_data["y_test"],
-        subj_test=splits_data["subj_test"],
-        channel_names=np.array(CHANNEL_NAMES),
-        scaler_mean=seq_mean,
-        scaler_std=seq_std,
-    )
+        dl_path = dl_dir / f"sequences_{window_sec}s.npz"
+        np.savez_compressed(
+            dl_path,
+            X_train=X_train_norm,
+            y_train=splits_data["y_train"],
+            subj_train=splits_data["subj_train"],
+            X_val=X_val_norm,
+            y_val=splits_data["y_val"],
+            subj_val=splits_data["subj_val"],
+            X_test=X_test_norm,
+            y_test=splits_data["y_test"],
+            subj_test=splits_data["subj_test"],
+            channel_names=np.array(CHANNEL_NAMES),
+            scaler_mean=seq_mean,
+            scaler_std=seq_std,
+        )
+        info["dl_path"] = str(dl_path.relative_to(PROJECT_ROOT))
+        info["sequence_shape_train"] = list(X_train_norm.shape)
+        info["sequence_shape_val"] = list(X_val_norm.shape)
+        info["sequence_shape_test"] = list(X_test_norm.shape)
 
     # 2. Traditional ML statistical features (extracted from unnormalized windows,
     #    then standardized using training participants only)
@@ -272,9 +284,7 @@ def build_representations_for_window(
     F_val = transform_features(F_val_raw, feat_mean, feat_std)
     F_test = transform_features(F_test_raw, feat_mean, feat_std)
 
-    ml_npz_path = ml_dir / f"features_{window_sec}s.npz"
-    np.savez_compressed(
-        ml_npz_path,
+    ml_arrays = dict(
         X_train=F_train,
         y_train=splits_data["y_train"],
         subj_train=splits_data["subj_train"],
@@ -284,45 +294,45 @@ def build_representations_for_window(
         X_test=F_test,
         y_test=splits_data["y_test"],
         subj_test=splits_data["subj_test"],
-        X_train_unscaled=F_train_raw,
-        X_val_unscaled=F_val_raw,
-        X_test_unscaled=F_test_raw,
         feature_names=np.array(feature_names),
         scaler_mean=feat_mean,
         scaler_std=feat_std,
     )
+    if not ml_only:
+        ml_arrays.update(
+            X_train_unscaled=F_train_raw,
+            X_val_unscaled=F_val_raw,
+            X_test_unscaled=F_test_raw,
+        )
+    ml_npz_path = ml_dir / f"features_{window_sec}s.npz"
+    np.savez_compressed(ml_npz_path, **ml_arrays)
+    info["num_features"] = len(feature_names)
+    info["ml_npz_path"] = str(ml_npz_path.relative_to(PROJECT_ROOT))
 
     # Also save an easy-to-inspect CSV of standardized features with metadata
-    dfs = []
-    for split_name, F_split, y_split, s_split in [
-        ("train", F_train, splits_data["y_train"], splits_data["subj_train"]),
-        ("val", F_val, splits_data["y_val"], splits_data["subj_val"]),
-        ("test", F_test, splits_data["y_test"], splits_data["subj_test"]),
-    ]:
-        df = pd.DataFrame(F_split, columns=feature_names)
-        df.insert(0, "split", split_name)
-        df.insert(1, "participant", s_split)
-        df.insert(2, "label", y_split)
-        df.insert(3, "activity_code", [idx_to_code[int(i)] for i in y_split])
-        df.insert(4, "activity_name", [idx_to_activity[int(i)] for i in y_split])
-        dfs.append(df)
+    if not ml_only:
+        dfs = []
+        for split_name, F_split, y_split, s_split in [
+            ("train", F_train, splits_data["y_train"], splits_data["subj_train"]),
+            ("val", F_val, splits_data["y_val"], splits_data["subj_val"]),
+            ("test", F_test, splits_data["y_test"], splits_data["subj_test"]),
+        ]:
+            df = pd.DataFrame(F_split, columns=feature_names)
+            df.insert(0, "split", split_name)
+            df.insert(1, "participant", s_split)
+            df.insert(2, "label", y_split)
+            df.insert(3, "activity_code", [idx_to_code[int(i)] for i in y_split])
+            df.insert(4, "activity_name", [idx_to_activity[int(i)] for i in y_split])
+            dfs.append(df)
 
-    ml_csv_path = ml_dir / f"features_{window_sec}s.csv"
-    pd.concat(dfs, ignore_index=True).to_csv(ml_csv_path, index=False)
+        ml_csv_path = ml_dir / f"features_{window_sec}s.csv"
+        pd.concat(dfs, ignore_index=True).to_csv(ml_csv_path, index=False)
+        info["ml_csv_path"] = str(ml_csv_path.relative_to(PROJECT_ROOT))
 
-    return {
-        "window_sec": window_sec,
-        "num_features": len(feature_names),
-        "dl_path": str(dl_path.relative_to(PROJECT_ROOT)),
-        "ml_npz_path": str(ml_npz_path.relative_to(PROJECT_ROOT)),
-        "ml_csv_path": str(ml_csv_path.relative_to(PROJECT_ROOT)),
-        "sequence_shape_train": list(X_train_norm.shape),
-        "sequence_shape_val": list(X_val_norm.shape),
-        "sequence_shape_test": list(X_test_norm.shape),
-        "feature_shape_train": list(F_train.shape),
-        "feature_shape_val": list(F_val.shape),
-        "feature_shape_test": list(F_test.shape),
-    }
+    info["feature_shape_train"] = list(F_train.shape)
+    info["feature_shape_val"] = list(F_val.shape)
+    info["feature_shape_test"] = list(F_test.shape)
+    return info
 
 
 def main() -> None:
