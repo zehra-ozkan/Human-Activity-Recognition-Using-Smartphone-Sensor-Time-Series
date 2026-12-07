@@ -39,7 +39,10 @@ Usage examples (run from the project root directory):
     # 3. Change random seed or train/val/test split ratios
     python src/preprocess.py --seed 42 --train-ratio 0.70 --val-ratio 0.15
 
-    # 4. View all command-line options
+    # 4. Use all 18 activities (outputs to data/processed/all_activities/)
+    python src/preprocess.py --all-activities
+
+    # 5. View all command-line options
     python src/preprocess.py --help
 """
 
@@ -59,6 +62,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
 
 from activity_selection import (  # noqa: E402
     DEFAULT_OUTPUT_PATH as SELECTED_ACTIVITIES_PATH,
+    load_activity_key,
     select_top_activities,
 )
 from features import (  # noqa: E402
@@ -69,6 +73,7 @@ from features import (  # noqa: E402
 
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+ALL_ACTIVITIES_DIR = PROCESSED_DIR / "all_activities"
 SPLITS_PATH = PROJECT_ROOT / "splits.json"
 
 SAMPLING_RATE_HZ = 20
@@ -327,17 +332,55 @@ def run_preprocessing(
     seed: int = 42,
     train_ratio: float = 0.70,
     val_ratio: float = 0.15,
+    all_activities: bool = False,
+    output_dir: Path | None = None,
+    ml_only: bool | None = None,
 ) -> Dict:
-    """Execute the full cleaning, alignment, participant split, windowing, and feature pipeline."""
-    # 1. Load or generate top-5 selected activities
-    if not SELECTED_ACTIVITIES_PATH.exists():
-        print("selected_activities.json not found; running activity_selection.py (top-5)...")
-        selection = select_top_activities(top_k=5)
-    else:
-        selection = json.loads(SELECTED_ACTIVITIES_PATH.read_text(encoding="utf-8"))
+    """Execute the full cleaning, alignment, participant split, windowing, and feature pipeline.
 
-    selected_codes: List[str] = selection["selected_codes"]
-    selected_activities: Dict[str, str] = selection["selected_activities"]
+    With ``all_activities=True`` every activity in ``data/raw/activity_key.txt``
+    (18 classes, labels in alphabetical code order) is used instead of the top-5
+    selection, and outputs go to ``data/processed/all_activities/`` by default.
+
+    ``ml_only`` (default: on for all activities, off otherwise) writes only the
+    compact ML feature ``.npz`` files: no raw windows, DL sequences or CSVs.
+    The full outputs for 18 activities exceed GitHub's 100 MB file limit.
+    """
+    if ml_only is None:
+        ml_only = all_activities
+    if output_dir is None:
+        output_dir = ALL_ACTIVITIES_DIR if all_activities else PROCESSED_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
+    # The default run keeps splits.json at the project root; other runs keep
+    # their own copy next to their outputs (same seed -> same participant split).
+    splits_path = SPLITS_PATH if output_dir == PROCESSED_DIR else output_dir / "splits.json"
+
+    # 1. Select activities: all of them, or the saved / generated top-5
+    if all_activities:
+        selected_activities: Dict[str, str] = dict(
+            sorted(load_activity_key(RAW_DIR / "activity_key.txt").items())
+        )
+        selected_codes: List[str] = list(selected_activities.keys())
+        (output_dir / "selected_activities.json").write_text(
+            json.dumps(
+                {
+                    "top_k": len(selected_codes),
+                    "ranked_by": "all_activities",
+                    "selected_codes": selected_codes,
+                    "selected_activities": selected_activities,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+    else:
+        if not SELECTED_ACTIVITIES_PATH.exists():
+            print("selected_activities.json not found; running activity_selection.py (top-5)...")
+            selection = select_top_activities(top_k=5)
+        else:
+            selection = json.loads(SELECTED_ACTIVITIES_PATH.read_text(encoding="utf-8"))
+        selected_codes = selection["selected_codes"]
+        selected_activities = selection["selected_activities"]
     allowed_set = set(selected_codes)
 
     # Consistent integer class encoding (0..K-1) in rank order of selected_codes
@@ -421,18 +464,19 @@ def run_preprocessing(
         train_ratio=train_ratio,
         val_ratio=val_ratio,
         seed=seed,
-        splits_path=SPLITS_PATH,
+        splits_path=splits_path,
     )
     print(
-        f"Participant-disjoint split saved to splits.json: "
+        f"Participant-disjoint split saved to {splits_path}: "
         f"train={split_info['counts']['train']} users, "
         f"val={split_info['counts']['val']} users, "
         f"test={split_info['counts']['test']} users."
     )
 
     # 5. Segment into 1s, 2s, 5s, 10s windows and build ML + DL representations
-    raw_win_dir = PROCESSED_DIR / "raw_windows"
-    raw_win_dir.mkdir(parents=True, exist_ok=True)
+    raw_win_dir = output_dir / "raw_windows"
+    if not ml_only:
+        raw_win_dir.mkdir(parents=True, exist_ok=True)
 
     window_summaries: Dict[str, Dict] = {}
     print("\n" + "=" * 88)
@@ -454,18 +498,20 @@ def run_preprocessing(
 
         # Save unnormalized raw windows for reference / reproducibility
         raw_npz_path = raw_win_dir / f"windows_{w}s.npz"
-        np.savez_compressed(
-            raw_npz_path,
-            **splits_data,
-            channel_names=np.array(CHANNEL_NAMES),
-        )
+        if not ml_only:
+            np.savez_compressed(
+                raw_npz_path,
+                **splits_data,
+                channel_names=np.array(CHANNEL_NAMES),
+            )
 
         rep_info = build_representations_for_window(
             window_sec=w,
             splits_data=splits_data,
             idx_to_code=label_to_code,
             idx_to_activity=label_to_activity,
-            processed_dir=PROCESSED_DIR,
+            processed_dir=output_dir,
+            ml_only=ml_only,
         )
 
         n_tr = int(splits_data["y_train"].shape[0])
@@ -487,7 +533,8 @@ def run_preprocessing(
                 ),
             }
 
-        rep_info["raw_windows_path"] = str(raw_npz_path.relative_to(PROJECT_ROOT))
+        if not ml_only:
+            rep_info["raw_windows_path"] = str(raw_npz_path.relative_to(PROJECT_ROOT))
         rep_info["window_samples"] = int(w * SAMPLING_RATE_HZ)
         rep_info["counts"] = {
             "train": n_tr,
@@ -500,7 +547,7 @@ def run_preprocessing(
 
         print(
             f"{f'{w}s':<8}{w * SAMPLING_RATE_HZ:<9}{n_tr:>11,}{n_va:>10,}{n_te:>10,}"
-            f"{n_tot:>11,}{str(tuple(rep_info['sequence_shape_train'])):>20}"
+            f"{n_tot:>11,}{str(tuple(rep_info.get('sequence_shape_train', ['-']))):>20}"
             f"{str(tuple(rep_info['feature_shape_train'])):>18}"
         )
 
@@ -513,6 +560,7 @@ def run_preprocessing(
         "window_overlap": overlap,
         "window_stride_sec": stride_sec,
         "max_gap_sec": max_gap_sec,
+        "ml_only": ml_only,
         "code_to_label": code_to_label,
         "label_to_code": {str(k): v for k, v in label_to_code.items()},
         "label_to_activity": {str(k): v for k, v in label_to_activity.items()},
@@ -523,7 +571,7 @@ def run_preprocessing(
         "windows": window_summaries,
     }
 
-    summary_path = PROCESSED_DIR / "preprocessing_summary.json"
+    summary_path = output_dir / "preprocessing_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"\nSaved full preprocessing summary to: {summary_path}")
     return summary
@@ -576,6 +624,22 @@ def main() -> None:
         default=0.15,
         help="Proportion of participants assigned to validation set (default: 0.15)",
     )
+    parser.add_argument(
+        "--all-activities",
+        action="store_true",
+        help="Use all 18 activities instead of the top-5 selection; writes to data/processed/all_activities/ unless --output-dir is given",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Output directory (default: data/processed, or data/processed/all_activities with --all-activities)",
+    )
+    parser.add_argument(
+        "--full-outputs",
+        action="store_true",
+        help="With --all-activities, also write raw windows, DL sequences, CSVs and unscaled features (files exceed GitHub's 100 MB limit)",
+    )
     args = parser.parse_args()
 
     run_preprocessing(
@@ -586,6 +650,9 @@ def main() -> None:
         seed=args.seed,
         train_ratio=args.train_ratio,
         val_ratio=args.val_ratio,
+        all_activities=args.all_activities,
+        output_dir=args.output_dir.resolve() if args.output_dir else None,
+        ml_only=False if args.full_outputs else None,
     )
 
 

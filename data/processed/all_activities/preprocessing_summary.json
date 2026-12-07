@@ -1,0 +1,796 @@
+{
+  "sampling_rate_hz": 20,
+  "channels": [
+    "ax",
+    "ay",
+    "az",
+    "gx",
+    "gy",
+    "gz"
+  ],
+  "window_durations_sec": [
+    1,
+    2,
+    5,
+    10
+  ],
+  "window_overlap": 0.0,
+  "window_stride_sec": 1.0,
+  "max_gap_sec": 0.5,
+  "ml_only": true,
+  "code_to_label": {
+    "A": 0,
+    "B": 1,
+    "C": 2,
+    "D": 3,
+    "E": 4,
+    "F": 5,
+    "G": 6,
+    "H": 7,
+    "I": 8,
+    "J": 9,
+    "K": 10,
+    "L": 11,
+    "M": 12,
+    "O": 13,
+    "P": 14,
+    "Q": 15,
+    "R": 16,
+    "S": 17
+  },
+  "label_to_code": {
+    "0": "A",
+    "1": "B",
+    "2": "C",
+    "3": "D",
+    "4": "E",
+    "5": "F",
+    "6": "G",
+    "7": "H",
+    "8": "I",
+    "9": "J",
+    "10": "K",
+    "11": "L",
+    "12": "M",
+    "13": "O",
+    "14": "P",
+    "15": "Q",
+    "16": "R",
+    "17": "S"
+  },
+  "label_to_activity": {
+    "0": "walking",
+    "1": "jogging",
+    "2": "stairs",
+    "3": "sitting",
+    "4": "standing",
+    "5": "typing",
+    "6": "teeth",
+    "7": "soup",
+    "8": "chips",
+    "9": "pasta",
+    "10": "drinking",
+    "11": "sandwich",
+    "12": "kicking",
+    "13": "catch",
+    "14": "dribbling",
+    "15": "writing",
+    "16": "clapping",
+    "17": "folding"
+  },
+  "num_statistical_features": 94,
+  "statistical_feature_names": [
+    "ax_mean",
+    "ax_std",
+    "ax_min",
+    "ax_max",
+    "ax_median",
+    "ax_iqr",
+    "ax_rms",
+    "ax_mad",
+    "ax_zcr",
+    "ax_spec_energy",
+    "ax_dom_freq_mag",
+    "ay_mean",
+    "ay_std",
+    "ay_min",
+    "ay_max",
+    "ay_median",
+    "ay_iqr",
+    "ay_rms",
+    "ay_mad",
+    "ay_zcr",
+    "ay_spec_energy",
+    "ay_dom_freq_mag",
+    "az_mean",
+    "az_std",
+    "az_min",
+    "az_max",
+    "az_median",
+    "az_iqr",
+    "az_rms",
+    "az_mad",
+    "az_zcr",
+    "az_spec_energy",
+    "az_dom_freq_mag",
+    "gx_mean",
+    "gx_std",
+    "gx_min",
+    "gx_max",
+    "gx_median",
+    "gx_iqr",
+    "gx_rms",
+    "gx_mad",
+    "gx_zcr",
+    "gx_spec_energy",
+    "gx_dom_freq_mag",
+    "gy_mean",
+    "gy_std",
+    "gy_min",
+    "gy_max",
+    "gy_median",
+    "gy_iqr",
+    "gy_rms",
+    "gy_mad",
+    "gy_zcr",
+    "gy_spec_energy",
+    "gy_dom_freq_mag",
+    "gz_mean",
+    "gz_std",
+    "gz_min",
+    "gz_max",
+    "gz_median",
+    "gz_iqr",
+    "gz_rms",
+    "gz_mad",
+    "gz_zcr",
+    "gz_spec_energy",
+    "gz_dom_freq_mag",
+    "accel_mag_mean",
+    "accel_mag_std",
+    "accel_mag_min",
+    "accel_mag_max",
+    "accel_mag_median",
+    "accel_mag_iqr",
+    "accel_mag_rms",
+    "accel_mag_mad",
+    "accel_mag_zcr",
+    "accel_mag_spec_energy",
+    "accel_mag_dom_freq_mag",
+    "gyro_mag_mean",
+    "gyro_mag_std",
+    "gyro_mag_min",
+    "gyro_mag_max",
+    "gyro_mag_median",
+    "gyro_mag_iqr",
+    "gyro_mag_rms",
+    "gyro_mag_mad",
+    "gyro_mag_zcr",
+    "gyro_mag_spec_energy",
+    "gyro_mag_dom_freq_mag",
+    "accel_corr_xy",
+    "accel_corr_xz",
+    "accel_corr_yz",
+    "gyro_corr_xy",
+    "gyro_corr_xz",
+    "gyro_corr_yz"
+  ],
+  "cleaning_stats": {
+    "accel_kept_rows": 4804403,
+    "gyro_kept_rows": 3608635,
+    "accel_malformed_rows": 0,
+    "gyro_malformed_rows": 0,
+    "accel_out_of_order": 18,
+    "gyro_out_of_order": 18,
+    "accel_duplicate_timestamps": 69673,
+    "gyro_duplicate_timestamps": 64250,
+    "aligned_20hz_samples": 3261226,
+    "aligned_contiguous_bouts": 907
+  },
+  "participant_split": {
+    "seed": 42,
+    "split_strategy": "participant_disjoint",
+    "sampling_rate_hz": 20,
+    "total_participants": 51,
+    "counts": {
+      "train": 36,
+      "val": 8,
+      "test": 7
+    },
+    "train_participants": [
+      1603,
+      1604,
+      1605,
+      1607,
+      1609,
+      1610,
+      1615,
+      1616,
+      1617,
+      1618,
+      1620,
+      1621,
+      1623,
+      1624,
+      1625,
+      1626,
+      1627,
+      1628,
+      1629,
+      1630,
+      1631,
+      1632,
+      1634,
+      1637,
+      1638,
+      1639,
+      1640,
+      1641,
+      1642,
+      1643,
+      1644,
+      1645,
+      1646,
+      1647,
+      1648,
+      1650
+    ],
+    "val_participants": [
+      1600,
+      1606,
+      1611,
+      1612,
+      1614,
+      1619,
+      1622,
+      1635
+    ],
+    "test_participants": [
+      1601,
+      1602,
+      1608,
+      1613,
+      1633,
+      1636,
+      1649
+    ]
+  },
+  "windows": {
+    "1s": {
+      "window_sec": 1,
+      "num_features": 94,
+      "ml_npz_path": "data\\processed\\all_activities\\ml\\features_1s.npz",
+      "feature_shape_train": [
+        114054,
+        94
+      ],
+      "feature_shape_val": [
+        25788,
+        94
+      ],
+      "feature_shape_test": [
+        22584,
+        94
+      ],
+      "window_samples": 20,
+      "counts": {
+        "train": 114054,
+        "val": 25788,
+        "test": 22584,
+        "total": 162426
+      },
+      "class_distribution": {
+        "A_walking": {
+          "train": 6446,
+          "val": 1432,
+          "test": 1255,
+          "total": 9133
+        },
+        "B_jogging": {
+          "train": 6088,
+          "val": 1433,
+          "test": 1254,
+          "total": 8775
+        },
+        "C_stairs": {
+          "train": 6265,
+          "val": 1433,
+          "test": 1254,
+          "total": 8952
+        },
+        "D_sitting": {
+          "train": 6447,
+          "val": 1432,
+          "test": 1256,
+          "total": 9135
+        },
+        "E_standing": {
+          "train": 6446,
+          "val": 1433,
+          "test": 1254,
+          "total": 9133
+        },
+        "F_typing": {
+          "train": 6088,
+          "val": 1433,
+          "test": 1256,
+          "total": 8777
+        },
+        "G_teeth": {
+          "train": 6445,
+          "val": 1433,
+          "test": 1255,
+          "total": 9133
+        },
+        "H_soup": {
+          "train": 6446,
+          "val": 1433,
+          "test": 1255,
+          "total": 9134
+        },
+        "I_chips": {
+          "train": 6268,
+          "val": 1433,
+          "test": 1255,
+          "total": 8956
+        },
+        "J_pasta": {
+          "train": 6086,
+          "val": 1432,
+          "test": 1255,
+          "total": 8773
+        },
+        "K_drinking": {
+          "train": 6446,
+          "val": 1433,
+          "test": 1254,
+          "total": 9133
+        },
+        "L_sandwich": {
+          "train": 6267,
+          "val": 1432,
+          "test": 1255,
+          "total": 8954
+        },
+        "M_kicking": {
+          "train": 6445,
+          "val": 1432,
+          "test": 1253,
+          "total": 9130
+        },
+        "O_catch": {
+          "train": 6265,
+          "val": 1433,
+          "test": 1253,
+          "total": 8951
+        },
+        "P_dribbling": {
+          "train": 6446,
+          "val": 1433,
+          "test": 1256,
+          "total": 9135
+        },
+        "Q_writing": {
+          "train": 6267,
+          "val": 1433,
+          "test": 1255,
+          "total": 8955
+        },
+        "R_clapping": {
+          "train": 6448,
+          "val": 1433,
+          "test": 1254,
+          "total": 9135
+        },
+        "S_folding": {
+          "train": 6445,
+          "val": 1432,
+          "test": 1255,
+          "total": 9132
+        }
+      }
+    },
+    "2s": {
+      "window_sec": 2,
+      "num_features": 94,
+      "ml_npz_path": "data\\processed\\all_activities\\ml\\features_2s.npz",
+      "feature_shape_train": [
+        113417,
+        94
+      ],
+      "feature_shape_val": [
+        25644,
+        94
+      ],
+      "feature_shape_test": [
+        22458,
+        94
+      ],
+      "window_samples": 40,
+      "counts": {
+        "train": 113417,
+        "val": 25644,
+        "test": 22458,
+        "total": 161519
+      },
+      "class_distribution": {
+        "A_walking": {
+          "train": 6410,
+          "val": 1424,
+          "test": 1248,
+          "total": 9082
+        },
+        "B_jogging": {
+          "train": 6054,
+          "val": 1425,
+          "test": 1247,
+          "total": 8726
+        },
+        "C_stairs": {
+          "train": 6230,
+          "val": 1425,
+          "test": 1247,
+          "total": 8902
+        },
+        "D_sitting": {
+          "train": 6411,
+          "val": 1424,
+          "test": 1249,
+          "total": 9084
+        },
+        "E_standing": {
+          "train": 6410,
+          "val": 1425,
+          "test": 1247,
+          "total": 9082
+        },
+        "F_typing": {
+          "train": 6054,
+          "val": 1425,
+          "test": 1249,
+          "total": 8728
+        },
+        "G_teeth": {
+          "train": 6409,
+          "val": 1425,
+          "test": 1248,
+          "total": 9082
+        },
+        "H_soup": {
+          "train": 6410,
+          "val": 1425,
+          "test": 1248,
+          "total": 9083
+        },
+        "I_chips": {
+          "train": 6233,
+          "val": 1425,
+          "test": 1248,
+          "total": 8906
+        },
+        "J_pasta": {
+          "train": 6052,
+          "val": 1424,
+          "test": 1248,
+          "total": 8724
+        },
+        "K_drinking": {
+          "train": 6410,
+          "val": 1425,
+          "test": 1247,
+          "total": 9082
+        },
+        "L_sandwich": {
+          "train": 6232,
+          "val": 1424,
+          "test": 1248,
+          "total": 8904
+        },
+        "M_kicking": {
+          "train": 6409,
+          "val": 1424,
+          "test": 1246,
+          "total": 9079
+        },
+        "O_catch": {
+          "train": 6230,
+          "val": 1425,
+          "test": 1246,
+          "total": 8901
+        },
+        "P_dribbling": {
+          "train": 6410,
+          "val": 1425,
+          "test": 1249,
+          "total": 9084
+        },
+        "Q_writing": {
+          "train": 6232,
+          "val": 1425,
+          "test": 1248,
+          "total": 8905
+        },
+        "R_clapping": {
+          "train": 6412,
+          "val": 1425,
+          "test": 1247,
+          "total": 9084
+        },
+        "S_folding": {
+          "train": 6409,
+          "val": 1424,
+          "test": 1248,
+          "total": 9081
+        }
+      }
+    },
+    "5s": {
+      "window_sec": 5,
+      "num_features": 94,
+      "ml_npz_path": "data\\processed\\all_activities\\ml\\features_5s.npz",
+      "feature_shape_train": [
+        111506,
+        94
+      ],
+      "feature_shape_val": [
+        25212,
+        94
+      ],
+      "feature_shape_test": [
+        22080,
+        94
+      ],
+      "window_samples": 100,
+      "counts": {
+        "train": 111506,
+        "val": 25212,
+        "test": 22080,
+        "total": 158798
+      },
+      "class_distribution": {
+        "A_walking": {
+          "train": 6302,
+          "val": 1400,
+          "test": 1227,
+          "total": 8929
+        },
+        "B_jogging": {
+          "train": 5952,
+          "val": 1401,
+          "test": 1226,
+          "total": 8579
+        },
+        "C_stairs": {
+          "train": 6125,
+          "val": 1401,
+          "test": 1226,
+          "total": 8752
+        },
+        "D_sitting": {
+          "train": 6303,
+          "val": 1400,
+          "test": 1228,
+          "total": 8931
+        },
+        "E_standing": {
+          "train": 6302,
+          "val": 1401,
+          "test": 1226,
+          "total": 8929
+        },
+        "F_typing": {
+          "train": 5952,
+          "val": 1401,
+          "test": 1228,
+          "total": 8581
+        },
+        "G_teeth": {
+          "train": 6301,
+          "val": 1401,
+          "test": 1227,
+          "total": 8929
+        },
+        "H_soup": {
+          "train": 6302,
+          "val": 1401,
+          "test": 1227,
+          "total": 8930
+        },
+        "I_chips": {
+          "train": 6128,
+          "val": 1401,
+          "test": 1227,
+          "total": 8756
+        },
+        "J_pasta": {
+          "train": 5950,
+          "val": 1400,
+          "test": 1227,
+          "total": 8577
+        },
+        "K_drinking": {
+          "train": 6302,
+          "val": 1401,
+          "test": 1226,
+          "total": 8929
+        },
+        "L_sandwich": {
+          "train": 6127,
+          "val": 1400,
+          "test": 1227,
+          "total": 8754
+        },
+        "M_kicking": {
+          "train": 6301,
+          "val": 1400,
+          "test": 1225,
+          "total": 8926
+        },
+        "O_catch": {
+          "train": 6125,
+          "val": 1401,
+          "test": 1225,
+          "total": 8751
+        },
+        "P_dribbling": {
+          "train": 6302,
+          "val": 1401,
+          "test": 1228,
+          "total": 8931
+        },
+        "Q_writing": {
+          "train": 6127,
+          "val": 1401,
+          "test": 1227,
+          "total": 8755
+        },
+        "R_clapping": {
+          "train": 6304,
+          "val": 1401,
+          "test": 1226,
+          "total": 8931
+        },
+        "S_folding": {
+          "train": 6301,
+          "val": 1400,
+          "test": 1227,
+          "total": 8928
+        }
+      }
+    },
+    "10s": {
+      "window_sec": 10,
+      "num_features": 94,
+      "ml_npz_path": "data\\processed\\all_activities\\ml\\features_10s.npz",
+      "feature_shape_train": [
+        108321,
+        94
+      ],
+      "feature_shape_val": [
+        24492,
+        94
+      ],
+      "feature_shape_test": [
+        21450,
+        94
+      ],
+      "window_samples": 200,
+      "counts": {
+        "train": 108321,
+        "val": 24492,
+        "test": 21450,
+        "total": 154263
+      },
+      "class_distribution": {
+        "A_walking": {
+          "train": 6122,
+          "val": 1360,
+          "test": 1192,
+          "total": 8674
+        },
+        "B_jogging": {
+          "train": 5782,
+          "val": 1361,
+          "test": 1191,
+          "total": 8334
+        },
+        "C_stairs": {
+          "train": 5950,
+          "val": 1361,
+          "test": 1191,
+          "total": 8502
+        },
+        "D_sitting": {
+          "train": 6123,
+          "val": 1360,
+          "test": 1193,
+          "total": 8676
+        },
+        "E_standing": {
+          "train": 6122,
+          "val": 1361,
+          "test": 1191,
+          "total": 8674
+        },
+        "F_typing": {
+          "train": 5782,
+          "val": 1361,
+          "test": 1193,
+          "total": 8336
+        },
+        "G_teeth": {
+          "train": 6121,
+          "val": 1361,
+          "test": 1192,
+          "total": 8674
+        },
+        "H_soup": {
+          "train": 6122,
+          "val": 1361,
+          "test": 1192,
+          "total": 8675
+        },
+        "I_chips": {
+          "train": 5953,
+          "val": 1361,
+          "test": 1192,
+          "total": 8506
+        },
+        "J_pasta": {
+          "train": 5780,
+          "val": 1360,
+          "test": 1192,
+          "total": 8332
+        },
+        "K_drinking": {
+          "train": 6122,
+          "val": 1361,
+          "test": 1191,
+          "total": 8674
+        },
+        "L_sandwich": {
+          "train": 5952,
+          "val": 1360,
+          "test": 1192,
+          "total": 8504
+        },
+        "M_kicking": {
+          "train": 6121,
+          "val": 1360,
+          "test": 1190,
+          "total": 8671
+        },
+        "O_catch": {
+          "train": 5950,
+          "val": 1361,
+          "test": 1190,
+          "total": 8501
+        },
+        "P_dribbling": {
+          "train": 6122,
+          "val": 1361,
+          "test": 1193,
+          "total": 8676
+        },
+        "Q_writing": {
+          "train": 5952,
+          "val": 1361,
+          "test": 1192,
+          "total": 8505
+        },
+        "R_clapping": {
+          "train": 6124,
+          "val": 1361,
+          "test": 1191,
+          "total": 8676
+        },
+        "S_folding": {
+          "train": 6121,
+          "val": 1360,
+          "test": 1192,
+          "total": 8673
+        }
+      }
+    }
+  }
+}
