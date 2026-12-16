@@ -13,3 +13,6 @@ venv/
 
 # Local reports
 reports/
+
+# 18-activity LSTM/GRU sequences exceed GitHub limits; built by src/build_sequences.py
+data/processed/all_activities_dl/
