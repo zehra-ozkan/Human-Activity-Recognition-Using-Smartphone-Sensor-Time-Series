@@ -1,0 +1,5 @@
+Window,Train windows,Best max_depth,Best min_samples_leaf,Best max_features,Default val macro-F1,Tuned val accuracy,Tuned val macro-F1,Fit time (s),Prediction (ms/window)
+1 s,114054,20,1,sqrt,0.3096,0.3167,0.3153,47.9,0.0081
+2 s,113417,20,5,sqrt,0.3421,0.3509,0.3489,47.3,0.0074
+5 s,111506,20,1,sqrt,0.377,0.3845,0.3828,46.2,0.0065
+10 s,108321,None,5,0.2,0.3979,0.4074,0.406,85.0,0.0055
