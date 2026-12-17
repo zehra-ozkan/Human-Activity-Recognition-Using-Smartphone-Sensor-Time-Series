@@ -1,0 +1,6 @@
+{
+  "window": 10,
+  "C": 0.3,
+  "gamma": "scale",
+  "train_windows": 108321
+}
