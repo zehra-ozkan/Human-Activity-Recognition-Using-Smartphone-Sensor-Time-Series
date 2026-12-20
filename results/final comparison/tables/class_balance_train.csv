@@ -1,0 +1,5 @@
+Window,Train Windows,Smallest Activity,Largest Activity,Largest / Smallest,After Oversampling
+1 s,114054,6086,6448,1.059,116064
+2 s,113417,6052,6412,1.059,115416
+5 s,111506,5950,6304,1.059,113472
+10 s,108321,5780,6124,1.06,110232
